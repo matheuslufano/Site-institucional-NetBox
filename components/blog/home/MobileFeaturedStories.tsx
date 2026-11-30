@@ -11,8 +11,7 @@ export function MobileFeaturedStories({
 }: {
   articles: BlogArticle[];
 }) {
-  const stories = articles.slice(0, 10);
-  if (!stories.length) return null;
+  if (!articles.length) return null;
 
   return (
     <section className={styles.section} data-ui="mobile-featured-stories">
@@ -31,7 +30,7 @@ export function MobileFeaturedStories({
           </header>
         }
       >
-        {stories.map((article) => (
+        {articles.map((article) => (
           <article className={styles.storyCard} key={article.id}>
             <Link href={articlePath(article)}>
               <span className={styles.cover}>

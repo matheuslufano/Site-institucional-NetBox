@@ -24,7 +24,7 @@ import {
   visibleArticles,
 } from "@/lib/blog/catalog";
 import styles from "@/styles/blog/Blog.module.css";
-import { getBlogArticles } from "@/lib/blog/repository";
+import { getBlogArticles, hasBlogApi } from "@/lib/blog/repository";
 import { CATEGORY_PAGE_SIZE, CATEGORY_TOPIC_BATCH_SIZE } from "@/lib/blog/navigation";
 
 const HOME_INITIAL_NEWS_SIZE = 3;
@@ -140,6 +140,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     results.length,
   );
   const all = visibleArticles(new Date(), sourceArticles);
+  const homeCarouselArticles = hasBlogApi
+    ? all.filter((article) => article.featured).sort((a, b) =>
+        (a.featuredPosition ?? Number.MAX_SAFE_INTEGER) - (b.featuredPosition ?? Number.MAX_SAFE_INTEGER))
+    : all.slice(0, 10);
   const featured = [
     ...all.filter((article) => article.featured),
     ...all.filter((article) => !article.featured),
@@ -174,15 +178,15 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   return (
     <>
       <h1 className="sr-only">Blog Netbox — tecnologia e cultura nerd e pop</h1>
-      {!filtered && (
+      {!filtered && homeCarouselArticles.length > 0 && (
         <div id="blog-home-featured">
           <FeaturedNews
-            latestArticles={all.slice(0, 10)}
+            latestArticles={homeCarouselArticles}
             expandableSummary
           />
         </div>
       )}
-      {!filtered && <MobileFeaturedStories articles={all.slice(0, 10)} />}
+      {!filtered && <MobileFeaturedStories articles={homeCarouselArticles} />}
       <div className={styles.shell}>
         <div
           className={styles.newsLayout}

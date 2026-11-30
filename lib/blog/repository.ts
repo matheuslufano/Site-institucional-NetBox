@@ -3,6 +3,8 @@ import type { BlogArticle } from '@/types/blog';
 
 const apiBaseUrl = process.env.BLOG_API_URL?.replace(/\/$/, '');
 
+export const hasBlogApi = Boolean(apiBaseUrl);
+
 function isBlogArticle(value: unknown): value is BlogArticle {
   if (!value || typeof value !== 'object') return false;
   const article = value as Partial<BlogArticle>;

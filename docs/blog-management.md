@@ -14,6 +14,8 @@ Configure `BLOG_API_URL` no servidor institucional para a origem do backend Afil
 
 Com API configurada, as leituras usam `no-store` e timeout de 10 segundos. Um 404 não busca o artigo no catálogo estático; erros da API são propagados à camada de erro da aplicação. Isso evita que artigos arquivados ou despublicados reapareçam. Sem API configurada, permanece o catálogo versionado para desenvolvimento offline. Não usar esse modo para validar publicação administrativa.
 
+Em **Temas comemorativos → Selecionar artigos em destaque**, use **Salvar e sincronizar com o site**. Ao carregar `/site/blog`, o carrossel principal e a faixa de destaques no celular leem os artigos públicos marcados com `featured` no backend, na ordem salva no painel, seguida por artigos sem posição em ordem de publicação mais recente primeiro. Se nenhum artigo público estiver selecionado, essas duas áreas ficam ocultas. Em modo offline, elas continuam mostrando até dez artigos recentes do catálogo versionado.
+
 O contrato de blocos existente ganhou `image?: { src, alt }`; o renderer continua em React, sem HTML arbitrário. Categorias passam a aceitar slugs dinâmicos. Links para categorias de artigos da API são reconhecidos, mantendo os menus e destaques editoriais curados existentes.
 
 Imagens podem ser URLs HTTP(S) ou caminhos relativos a este site. O painel permite upload autenticado em `POST /admin/blog/media` no backend e armazena a URL absoluta retornada. Configure `NEXT_PUBLIC_BLOG_SITE_URL` no Afiliados para prévias de caminhos relativos. Credenciais e tokens não devem aparecer em URLs de imagens.

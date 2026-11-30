@@ -48,6 +48,7 @@ export type BlogArticle = {
   updatedAt: string;
   status: 'demo' | 'draft' | 'published';
   featured: boolean;
+  featuredPosition?: number | null;
   content: ArticleSection[];
   seo: { title: string; description: string };
 };
