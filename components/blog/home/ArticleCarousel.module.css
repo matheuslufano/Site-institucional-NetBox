@@ -11,6 +11,37 @@
 .compact .slide > article > a > div:last-child { padding-top: 10px; }
 .compact .footer { padding: 10px 0 0; color: #a9b4bf; }
 .compactControls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.withOverlayControls { position: relative; }
+.overlayControls {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 7px auto;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.overlayControls[data-visible="true"],
+.overlayControls:focus-within { opacity: 1; }
+.overlayArrow {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border-color: rgb(255 255 255 / 72%);
+  background: rgb(20 26 31 / 78%);
+  color: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 28%);
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+.overlayArrow svg { width: 20px; height: 20px; }
+.headingRow { display: flex; justify-content: space-between; min-width: 0; }
+.compactCount { flex: 0 0 auto; color: #c54c0b; font-size: 12px; font-variant-numeric: tabular-nums; }
+.compactPagination { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.compactDot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #d1d1d1; cursor: pointer; }
+.compactDot[aria-current="true"] { background: #f47721; }
 .row {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
@@ -174,7 +205,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .arrow,
-  .playback {
+  .playback,
+  .overlayControls {
     transition: none;
   }
 }

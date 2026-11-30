@@ -5,6 +5,7 @@ export const SITE_URL = "https://netbox.net.br";
 export const PAGE_SIZE = 6;
 /** Three spotlight articles followed by three desktop rows of three cards. */
 export const CATEGORY_PAGE_SIZE = 12;
+export const CATEGORY_TOPIC_BATCH_SIZE = 9;
 export const categories: BlogCategory[] = [
   {
     id: "tecnologia",
@@ -78,12 +79,14 @@ export function blogHref(
   page = 1,
   group = "",
   order = "recentes",
+  topics: string[] = [],
 ) {
   const params = new URLSearchParams();
   if (group) params.set("grupo", group);
   if (category) params.set("categoria", category);
   if (query) params.set("q", query);
   if (order !== "recentes") params.set("ordem", order);
+  topics.forEach((topic) => params.append("tema", topic));
   if (page > 1) params.set("pagina", String(page));
   return BLOG_PATH + (params.size ? "?" + params.toString() : "");
 }

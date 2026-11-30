@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiBookOpen, FiCompass, FiCpu, FiFilm, FiGrid, FiTv } from 'react-icons/fi';
-import { blogHref, categories } from "@/lib/blog/navigation";
+import { BLOG_PATH, blogHref, categories } from "@/lib/blog/navigation";
 import styles from "./CategoryStrip.module.css";
 
 const presentation = {
@@ -18,7 +18,7 @@ export function CategoryStrip() {
     <section className={styles.section} aria-labelledby="category-strip-title">
       <header className={styles.header}>
         <div><span className={styles.eyebrow}><FiCompass aria-hidden="true" />Explore o Blog</span><h2 id="category-strip-title">Qual universo você quer explorar?</h2></div>
-        <p>Escolha seu assunto e encontre sua próxima descoberta.</p>
+        <p>Descubra conteúdos por tema e encontre sua próxima leitura.</p>
       </header>
       <nav className={styles.rail} aria-label="Explorar categorias do Blog" data-ui="category-strip">
         {categories.map((category) => {
@@ -49,6 +49,10 @@ export function CategoryStrip() {
             </Link>
           );
         })}
+        <Link className={styles.allCategories} href={BLOG_PATH} aria-label="Ver todas as publicações">
+          <span className={styles.cardHeader}><span className={styles.icon}><FiGrid aria-hidden="true" /></span></span>
+          <span className={styles.name}>Ver todos</span>
+        </Link>
       </nav>
       <p className={styles.mobileHint}><FiArrowRight aria-hidden="true" />Deslize para descobrir mais categorias</p>
     </section>

@@ -2,6 +2,8 @@
 
 ## Rotas e composição
 
+Na home mobile, o destaque inicial com a capa da obra permanece como primeira seção. Abaixo dele, `MobileFeaturedStories` exibe as dez matérias reais em uma faixa de capas com dois cartões por vez, contagem e paginação; setas sobrepostas avançam o carrossel, aparecem ao interagir e somem após um segundo. `HomePage` mantém o destaque desktop, o feed recente, a seleção ranqueada e as categorias; no celular, o feed vira uma fileira horizontal e mantém o carregamento incremental. “Em destaque” apresenta três artigos com miniatura, categoria, tempo e link; “Explore o Blog” mostra os cinco cartões de categoria em três colunas, com os dois últimos centralizados na segunda linha. Os ajustes ficam nos módulos dos componentes e no CSS do feed, sem alterar filtros ou URLs. No carregamento da home, três artigos permanecem na faixa inicial; cada clique em Carregar mais acrescenta até três artigos à grade de três colunas, e a página cresce por novos blocos sem repetir cartões.
+
 ### Sua próxima leitura / Em destaque
 
 `home/NextReading.tsx` e `NextReading.module.css` apresentam as recomendações ao lado do feed. A seleção continua sendo `articles.slice(1, 4)`, com os mesmos artigos e links. O primeiro item tem foto horizontal e título em fonte editorial; os seguintes usam miniaturas e títulos compactos. A numeração é discreta, e categoria e tempo de leitura vêm do artigo. O rodapé aponta para as publicações da home. Sem recomendações, o bloco não é renderizado.
@@ -106,12 +108,15 @@ O painel utiliza `dialog.showModal()` para conter o foco e tornar o restante da 
 A busca reutiliza `SearchForm`, preserva categoria e grupo da URL e fecha o painel ao enviar. Os resultados continuam navegando pelo App Router, com URLs compartilháveis. O termo atual aparece preenchido ao reabrir a busca. O conteúdo editorial é renderizado no servidor por ReadingSuggestions e passado ao cabeçalho/painel como ReactNode, mantendo o catálogo fora do JavaScript do cliente. Os links de assuntos e artigos fecham o painel ao navegar. As escolhas da redação permanecem visíveis também no mobile. Não há nova API, biblioteca ou dependência.
 
 ## Páginas de categoria
+No mobile, o painel “Encontre sua próxima leitura” agrupa busca, filtros e ordenação em uma superfície compacta, com tags quebradas em linhas alternadas e campos dimensionados para toque; a ordenação fica em um ícone que abre as opções. O error boundary local do Blog (`app/(blog)/site/blog/error.tsx`) mostra um dos cachorrinhos de busca escolhido pelo identificador do erro e oferece tentar novamente ou voltar ao Blog. Estados sem resultados também exibem somente um cachorrinho, escolhido de forma estável pelo termo buscado ou pela categoria. A imagem usa as dimensões originais e object-fit contain, mantendo o desenho inteiro no mobile.
 
 As categorias usam a organização editorial da referência [Teoria Geek — Filmes](https://teoriageek.com.br/category/filmes/), mantendo cabeçalho, marca, cores e conteúdos Netbox. O layout é de largura completa, sem a antiga lateral: breadcrumb e título compacto, faixa de gêneros com ordenação à direita, três notícias com texto sobre a imagem e grade de cards abaixo. A grade tem três colunas no desktop, duas no tablet e uma no celular.
 
 `components/blog/categories/CategoryPage.tsx` compõe o arquivo; `components/blog/categories/FeaturedCard.tsx` renderiza os destaques e `components/blog/categories/CategorySort.tsx` controla a ordenação por App Router. O card compartilhado possui a opção archive para mostrar autor e data antes do resumo nessa listagem, sem alterar os demais cards do site.
 
 As categorias mantêm `?categoria=...`. Os gêneros vêm do campo topic dos artigos do assunto e usam a busca real via `?q=...`; Todos limpa o filtro. A ordenação aceita `?ordem=recentes` (padrão), `antigas` ou `destaques`. Não há opção de popularidade ou nota sem dados reais para sustentá-la. A troca de ordem preserva categoria, gênero/busca e grupo, e reinicia na página 1.
+
+As tags ficam centralizadas e podem ser combinadas. A seleção atualiza a URL, leva a pessoa aos resultados e filtra artigos que correspondem a qualquer uma das tags escolhidas. Os resultados aparecem em uma grade de três colunas; “Carregar mais artigos” acrescenta nove por vez e mantém as tags ativas.
 
 Nas categorias, `?pagina=2` seleciona uma página com seis publicações, em vez de acumular itens. As três primeiras publicações de cada página recebem destaque e as seguintes aparecem na grade; não há repetição entre as duas áreas ou entre páginas. A paginação numerada preserva os filtros e a ordem. Listagens com uma ou duas publicações se adaptam à quantidade real. Estados vazios permitem limpar a busca. A home continua usando Carregar mais.
 

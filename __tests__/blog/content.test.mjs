@@ -136,6 +136,10 @@ test('pagination links preserve encoded state and structured data escapes HTML',
   assert.equal(url.searchParams.get('categoria'), 'games');
   assert.equal(url.searchParams.get('grupo'), 'entretenimento');
   assert.equal(new URL(blog.blogHref('filmes', 'Animação', 2, '', 'destaques'), 'https://netbox.net.br').searchParams.get('ordem'), 'destaques');
+  const topicUrl = new URL(blog.blogHref('filmes', 'Animação', 2, 'entretenimento', 'antigas', ['Ação', 'Drama']), 'https://netbox.net.br');
+  assert.deepEqual(topicUrl.searchParams.getAll('tema'), ['Ação', 'Drama']);
+  assert.equal(topicUrl.searchParams.get('ordem'), 'antigas');
+  assert.equal(topicUrl.searchParams.get('pagina'), '2');
   assert.ok(!blog.serializeJsonLd({ title: '</script>' }).includes('<'));
 });
 

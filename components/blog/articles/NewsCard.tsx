@@ -3,6 +3,7 @@ import styles from '@/styles/blog/Blog.module.css';
 import type { BlogArticle } from '@/types/blog';
 import Link from 'next/link';
 import { CoverImage } from './CoverImage';
+import { FiCalendar } from 'react-icons/fi';
 
 /** The date capsule sits on the feed's shared timeline; datetime preserves the full date. */
 export function NewsCard({ article }: { article: BlogArticle }) {
@@ -31,6 +32,7 @@ export function NewsCard({ article }: { article: BlogArticle }) {
           <p>{article.summary}</p>
           <span className={styles.feedRead}>
             <span className={styles.feedReadDetails}>
+              <FiCalendar className={styles.feedDateIcon} aria-hidden="true" />
               <time className={styles.feedMobileDate} dateTime={article.publishedAt}>{publishedDate.replace(/ de \d{4}$/, '')} · </time>
               {readingTime(article)} min de leitura
             </span>

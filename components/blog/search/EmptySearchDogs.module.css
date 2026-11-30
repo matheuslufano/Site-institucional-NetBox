@@ -1,20 +1,24 @@
 .emptySearchDogs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   gap: clamp(4px, 2vw, 10px);
-  width: min(100%, 380px);
-  margin: 4px auto 22px;
+  width: min(100%, 176px);
+  margin: 6px auto 16px;
 }
 
 .dogArtwork {
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(72px, 24vw, 112px);
+  max-height: 220px;
 }
 
 .dogArtwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center;
 }

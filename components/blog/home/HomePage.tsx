@@ -7,6 +7,7 @@ import { ArticleCard } from "@/components/blog/articles/ArticleCard";
 import { NewsCard } from "@/components/blog/articles/NewsCard";
 import { CategoryPage } from "@/components/blog/categories/CategoryPage";
 import { FeaturedNews } from "@/components/blog/home/FeaturedNews";
+import { MobileFeaturedStories } from "@/components/blog/home/MobileFeaturedStories";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BsRocket } from "react-icons/bs";
@@ -18,12 +19,16 @@ import {
   categories,
   editorialGroups,
   filterArticles,
+  normalizeSearch,
   resolveCategory,
   visibleArticles,
 } from "@/lib/blog/catalog";
 import styles from "@/styles/blog/Blog.module.css";
 import { getBlogArticles } from "@/lib/blog/repository";
-import { CATEGORY_PAGE_SIZE } from "@/lib/blog/navigation";
+import { CATEGORY_PAGE_SIZE, CATEGORY_TOPIC_BATCH_SIZE } from "@/lib/blog/navigation";
+
+const HOME_INITIAL_NEWS_SIZE = 3;
+const HOME_NEWS_GRID_BATCH_SIZE = 3;
 
 type Query = {
   grupo?: string | string[];
@@ -31,6 +36,7 @@ type Query = {
   q?: string | string[];
   pagina?: string | string[];
   ordem?: string | string[];
+  tema?: string | string[];
 };
 export type BlogPageProps = { searchParams: Promise<Query> };
 const scalar = (value: string | string[] | undefined) =>
@@ -58,7 +64,8 @@ export async function generateBlogMetadata({
       params.categoria ||
       params.pagina ||
       params.grupo ||
-      params.ordem
+      params.ordem ||
+      params.tema
         ? { index: false, follow: true }
         : { index: true, follow: true },
     openGraph: {
@@ -88,41 +95,60 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       ? { id: requestedCategory, label: requestedCategory, description: "" }
       : undefined);
   const category = selectedCategory?.id ?? "";
+  const availableTopics = selectedCategory
+    ? [...new Set(
+        sourceArticles
+          .filter((article) => article.category === selectedCategory.id)
+          .map((article) => article.topic)
+          .filter((topic): topic is string => Boolean(topic)),
+      )]
+    : [];
+  const requestedTopics = Array.isArray(params.tema)
+    ? params.tema
+    : params.tema
+      ? [params.tema]
+      : [];
+  const selectedTopics = availableTopics.filter((topic) =>
+    requestedTopics.some((requested) => normalizeSearch(requested) === normalizeSearch(topic)),
+  );
   const group = editorialGroups.find(
     (item) => item.id === scalar(params.grupo),
   );
   const results = filterArticles(query, category, sourceArticles).filter(
-    (article) => !group || group.ids.includes(article.category),
+    (article) =>
+      (!group || group.ids.includes(article.category)) &&
+      (!selectedTopics.length || selectedTopics.includes(article.topic ?? "")),
   );
-  const maxPage = Math.max(1, Math.ceil(results.length / (selectedCategory ? CATEGORY_PAGE_SIZE : PAGE_SIZE)));
+  const filtered = Boolean(query || category || group || selectedTopics.length);
+  const maxPage = Math.max(
+    1,
+    filtered
+      ? Math.ceil(results.length / (selectedCategory
+          ? selectedTopics.length ? CATEGORY_TOPIC_BATCH_SIZE : CATEGORY_PAGE_SIZE
+          : PAGE_SIZE))
+      : Math.ceil(Math.max(0, results.length - HOME_INITIAL_NEWS_SIZE) / HOME_NEWS_GRID_BATCH_SIZE) + 1,
+  );
   const rawPage = Number(scalar(params.pagina));
   const page =
     Number.isSafeInteger(rawPage) && rawPage > 0
       ? Math.min(rawPage, maxPage)
       : 1;
+  const shownCount = Math.min(
+    filtered
+      ? page * PAGE_SIZE
+      : HOME_INITIAL_NEWS_SIZE + (page - 1) * HOME_NEWS_GRID_BATCH_SIZE,
+    results.length,
+  );
   const all = visibleArticles(new Date(), sourceArticles);
   const featured = [
     ...all.filter((article) => article.featured),
     ...all.filter((article) => !article.featured),
   ].slice(0, 4);
-  const filtered = Boolean(query || category || group);
   if (selectedCategory) {
     const requestedOrder = scalar(params.ordem);
     const order = ["antigas", "destaques"].includes(requestedOrder)
       ? requestedOrder
       : "recentes";
-    const categoryArticles = filterArticles(
-      "",
-      selectedCategory.id,
-      sourceArticles,
-    );
-    const topics = [
-      ...new Set(
-        categoryArticles
-          .map((article) => article.topic)
-          .filter((topic): topic is string => Boolean(topic)),
-      ),
-    ];
     const orderedResults =
       order === "antigas"
         ? [...results].sort((a, b) =>
@@ -136,9 +162,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         category={selectedCategory}
         query={query}
         group={group?.id ?? ""}
+        selectedTopics={selectedTopics}
         results={orderedResults}
         order={order}
-        topics={topics}
+        topics={availableTopics}
         page={page}
         maxPage={maxPage}
       />
@@ -155,6 +182,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           />
         </div>
       )}
+      {!filtered && <MobileFeaturedStories articles={all.slice(0, 10)} />}
       <div className={styles.shell}>
         <div
           className={styles.newsLayout}
@@ -173,6 +201,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                 {results.length} {results.length === 1 ? "artigo" : "artigos"}
               </span>
             </div>
+            {!filtered && (
+              <p className={styles.mobileFeedIntro}>
+                Confira as últimas publicações do Blog Netbox.
+              </p>
+            )}
             {filtered && (
               <div className={styles.filterSummary}>
                 <span>
@@ -194,13 +227,21 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                   >
                     <BsRocket />
                   </span>
-                  {results.slice(0, page * PAGE_SIZE).map((article) => (
+                  {results.slice(0, filtered ? page * PAGE_SIZE : HOME_INITIAL_NEWS_SIZE).map((article) => (
                     <NewsCard key={article.id} article={article} />
                   ))}
                 </div>
+                {!filtered && shownCount > HOME_INITIAL_NEWS_SIZE && (
+                  <div className={styles.loadedNewsGrid} data-ui="loaded-news-grid">
+                    {results.slice(HOME_INITIAL_NEWS_SIZE, shownCount).map((article) => (
+                      <NewsCard key={article.id} article={article} />
+                    ))}
+                  </div>
+                )}
                 <LoadMoreNews
                   href={page < maxPage ? blogHref(category, query, page + 1, group?.id) + "#publicacoes" : ""}
-                  shown={Math.min(page * PAGE_SIZE, results.length)}
+                  collapseHref={!filtered && shownCount > HOME_INITIAL_NEWS_SIZE ? BLOG_PATH + "#publicacoes" : undefined}
+                  shown={shownCount}
                   total={results.length}
                 />
               </>
