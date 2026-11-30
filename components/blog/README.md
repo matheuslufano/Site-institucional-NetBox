@@ -248,7 +248,7 @@ Enquanto o tema christmas estiver ativo, o cabeçalho permanece fixo e visível 
 O contêiner #blog-home-featured em home/HomePage.tsx limita o ajuste à aba Início. Em home/NewsCarousel.module.css, a coluna das imagens horizontais ou quadradas ocupa 36,36% da grade a partir de 768px, chegando a 400px na grade de 1100px. Mantém proporção natural, max-height de 340px e o layout mobile existente. Essa regra prevalece sobre o limite de 300px para transparência somente na home; categorias conservam suas dimensões.
 
 No destaque inicial, imagens verticais mantêm a grade anterior (225px no desktop, até 300px quando transparentes; 190px no tablet). A orientação é detectada pelas dimensões naturais, antes da leitura de transparência, e exposta em data-orientation. As bordas das imagens da home usam raio de 5px.
-Em telas de até 640 px, a barra fixa do Blog mostra **Início**, **Filmes**, **Séries**, **Jogos**, **HQs** e **Tecnologia**, cada um com seu ícone. Os atalhos reutilizam as URLs do menu e destacam a categoria da listagem aberta. O rodapé reserva espaço para a barra.
+Em telas de até 640 px, a barra fixa do Blog mostra **Início**, **Filmes**, **Séries**, **Jogos**, **HQs** e **Tecnologia**, cada um com seu ícone. Os atalhos reutilizam as URLs do menu e destacam a categoria da listagem aberta. A barra aparece ao abrir o Blog e ao rolar para cima, some ao rolar para baixo e volta ao topo da página. O rodapé reserva espaço para a barra.
 
 ## Layout mobile
 

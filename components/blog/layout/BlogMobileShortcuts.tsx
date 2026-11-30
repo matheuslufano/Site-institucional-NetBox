@@ -37,8 +37,8 @@ export function BlogMobileShortcuts() {
   const pathname = usePathname();
   const params = useSearchParams();
   const directionVisible = useScrollDirectionVisibility({
-    initialVisible: false,
-    revealAtTop: false,
+    initialVisible: true,
+    revealAtTop: true,
     resetKey: pathname + "?" + params.toString(),
   });
   const [focusWithin, setFocusWithin] = useState(false);
