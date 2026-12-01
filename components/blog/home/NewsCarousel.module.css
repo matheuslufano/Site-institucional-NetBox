@@ -402,20 +402,20 @@
     width: calc(100% - 2 * var(--blog-mobile-gutter, 16px));
     height: 100%;
     min-height: 0;
-    padding: clamp(78px, 11svh, 104px) 0 max(92px, env(safe-area-inset-bottom));
+    padding: calc(var(--blog-header-height, 76px) + clamp(26px, 4.5svh, 40px)) 0 max(92px, env(safe-area-inset-bottom));
   }
   :global(#blog-home-featured) .poster {
     display: block;
     position: relative;
     align-self: center;
     max-width: min(84vw, 360px);
-    max-height: 50svh;
+    max-height: 48svh;
     border-radius: 5px;
   }
   :global(#blog-home-featured) .poster img {
     width: auto;
     max-width: 100%;
-    max-height: 50svh;
+    max-height: 48svh;
     border-radius: 5px;
     object-fit: contain;
   }
@@ -812,9 +812,24 @@
   }
 }
 @media (max-width: 767px) and (max-height: 650px) {
+  :global(#blog-home-featured) .feature {
+    padding-top: calc(var(--blog-header-height, 76px) + 16px);
+  }
   :global(#blog-home-featured) .poster,
   :global(#blog-home-featured) .poster img {
-    max-height: 44svh;
+    max-height: 40svh;
+  }
+}
+@media (max-width: 380px) and (min-height: 651px) {
+  :global(#blog-home-featured) .feature {
+    padding-top: calc(var(--blog-header-height, 76px) + 28px);
+  }
+  :global(#blog-home-featured) .poster,
+  :global(#blog-home-featured) .poster img { max-height: 44svh; }
+}
+@media (min-width: 381px) and (max-width: 767px) and (min-height: 800px) {
+  :global(#blog-home-featured) .feature {
+    padding-top: calc(var(--blog-header-height, 76px) + clamp(34px, 5svh, 48px));
   }
 }
 @media (max-width: 359px) {
