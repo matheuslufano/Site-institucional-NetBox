@@ -176,7 +176,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     );
   }
   return (
-    <>
+    <div className={styles.homePage} data-ui="blog-home-page">
       <h1 className="sr-only">Blog Netbox — tecnologia e cultura nerd e pop</h1>
       {!filtered && homeCarouselArticles.length > 0 && (
         <div id="blog-home-featured">
@@ -234,14 +234,14 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                   {results.slice(0, filtered ? page * PAGE_SIZE : HOME_INITIAL_NEWS_SIZE).map((article) => (
                     <NewsCard key={article.id} article={article} />
                   ))}
+                  {!filtered && shownCount > HOME_INITIAL_NEWS_SIZE && (
+                    <div className={styles.loadedNewsGrid} data-ui="loaded-news-grid">
+                      {results.slice(HOME_INITIAL_NEWS_SIZE, shownCount).map((article) => (
+                        <NewsCard key={article.id} article={article} />
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {!filtered && shownCount > HOME_INITIAL_NEWS_SIZE && (
-                  <div className={styles.loadedNewsGrid} data-ui="loaded-news-grid">
-                    {results.slice(HOME_INITIAL_NEWS_SIZE, shownCount).map((article) => (
-                      <NewsCard key={article.id} article={article} />
-                    ))}
-                  </div>
-                )}
                 <LoadMoreNews
                   href={page < maxPage ? blogHref(category, query, page + 1, group?.id) + "#publicacoes" : ""}
                   collapseHref={!filtered && shownCount > HOME_INITIAL_NEWS_SIZE ? BLOG_PATH + "#publicacoes" : undefined}
@@ -298,6 +298,6 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
             ),
           )}
       </div>
-    </>
+    </div>
   );
 }

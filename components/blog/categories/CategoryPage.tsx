@@ -73,7 +73,7 @@ export function CategoryPage({
         <FeaturedNews
           latestArticles={heroArticles}
           layout={category.id === "tecnologia" ? "background" : "poster"}
-          expandableSummary={category.id === "filmes"}
+          expandableSummary
           label={"Destaques de " + category.label}
         />
       )}
